@@ -1,28 +1,26 @@
 /* MapleStory Artale inspired original theme */
 :root {
-  --maple-bg: #070b18;
-  --maple-panel: #101725;
-  --maple-panel-2: #172138;
-  --maple-border: #2b3752;
-  --maple-text: #f4e7c8;
-  --maple-muted: #8b9bb4;
-  --maple-gold: #f4c559;
-  --maple-red: #e2594d;
-  --maple-blue: #7ec8e3;
-  --maple-purple: #9b6ff3;
-  --maple-pink: #a88bf3;
-  --maple-cream: #f7f2e0;
+  --maple-bg: #FFF7F0;
+  --maple-panel: rgba(255,255,255,.92);
+  --maple-panel-2: rgba(255,247,240,.92);
+  --maple-border: #E7D2C0;
+  --maple-text: #4B3A34;
+  --maple-muted: #7A6258;
+  --maple-gold: #F2A75E;
+  --maple-red: #F073A2;
+  --maple-blue: #A9D9C6;
+  --maple-purple: #FF9A8B;
+  --maple-pink: #F7C6CE;
+  --maple-cream: #FFF9F3;
 }
 
 body {
   color: var(--maple-text);
   background:
-    radial-gradient(circle at 12% 10%, rgba(155,111,243,.28), transparent 38%),
-    radial-gradient(circle at 88% 18%, rgba(226,89,77,.24), transparent 40%),
-    radial-gradient(circle at 55% 100%, rgba(126,200,227,.20), transparent 46%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 32px),
-    linear-gradient(180deg,#070b18,#0b1020 55%,#101725);
+    radial-gradient(circle at 12% 10%, rgba(255,214,199,.65), transparent 38%),
+    radial-gradient(circle at 88% 18%, rgba(255,236,199,.75), transparent 40%),
+    radial-gradient(circle at 55% 100%, rgba(196,236,214,.55), transparent 46%),
+    linear-gradient(180deg,#FFF7F0,#FFEFD9 55%,#FFF7F0);
   background-attachment: fixed;
 }
 
@@ -48,7 +46,7 @@ header p { color: var(--maple-muted); }
   border: 2px solid var(--maple-border);
   border-radius: 22px;
   color: var(--maple-text);
-  box-shadow: 0 18px 48px rgba(4,8,18,.45);
+  box-shadow: 0 18px 48px rgba(178,126,101,.18);
 }
 .tabs { background: rgba(16,23,37,.88); }
 .note, header p { color: var(--maple-muted); }

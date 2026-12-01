@@ -143,6 +143,20 @@ footer { text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-h
   <main>
     <section data-view="register" class="active">
       <div class="card">
+        <h2>Google Sheet 後端設定</h2>
+        <p id="cloudStatus" class="status" style="display:none"></p>
+        <div class="form-grid">
+          <label>Apps Script 網址<input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+          <label>活動代碼<input id="gameCodeInput" maxlength="30" placeholder="GUILD2026" required></label>
+        </div>
+        <div class="actions">
+          <button class="btn blue" id="saveCloudConfig" type="button">儲存並啟用</button>
+          <button class="btn ghost" id="syncPlayers" type="button">同步 Google Sheet 名單</button>
+          <button class="btn ghost" id="copyInviteLink" type="button">複製邀請連結</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>玩家登錄</h2>
         <div class="progress-wrap">
           <div class="progress" aria-hidden="true"><div id="playerProgress" style="width:0%"></div></div>
@@ -157,7 +171,7 @@ footer { text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-h
           <div class="actions">
             <button class="btn green" type="submit">加入玩家</button>
             <button class="btn ghost small" type="button" id="clearInputs">清空輸入</button>
-            <span class="notice">資料會存在這台瀏覽器；換電腦請先匯出備份。</span>
+            <span class="notice">設定 Google Sheet 後，資料會寫入你的雲端表格；未設定時僅存在瀏覽器。</span>
           </div>
         </form>
         <p id="playerStatus" class="status" style="display:none"></p>
@@ -188,6 +202,7 @@ footer { text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-h
         <div class="actions">
           <button class="btn" id="newOrder" type="button">🎲 建立隨機順序</button>
           <button class="btn ghost" id="resetGame" type="button">重開遊戲（保留玩家）</button>
+          <button class="btn blue" id="syncPlayersHost" type="button">同步 Google Sheet 名單</button>
         </div>
       </div>
 
@@ -218,11 +233,12 @@ footer { text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-h
   </main>
 
   <footer>
-    此網頁為前端靜態遊戲，玩家資料僅保存在瀏覽器 localStorage。<br>
-    適合公會聚會時由主持人操作同一台電腦 / 投影機。
+    未設定後端時，玩家資料僅保存在瀏覽器 localStorage。<br>
+    設定 Google Sheet 後，公會成員可在各自裝置上登錄資料。
   </footer>
 </div>
 
+<script src="config.js"></script>
 <script>
 const STORAGE_PLAYERS = 'guild-xmas-players-v1';
 const STORAGE_GAME = 'guild-xmas-game-v1';
@@ -237,6 +253,71 @@ function setStatus(el, text, kind='success') {
 }
 function savePlayers() { localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players)); }
 function saveGame() { localStorage.setItem(STORAGE_GAME, JSON.stringify(game)); }
+const STORAGE_CLOUD = 'guild-xmas-cloud-v1';
+let cloudConfig = null;
+function loadCloudConfig() {
+  const params = new URLSearchParams(location.search);
+  const url = params.get('api') || params.get('script') || params.get('backend');
+  const code = params.get('code') || params.get('gameCode');
+  if (url && code) return {url, code};
+  const windowConfig = window.GUILD_XMAS_CONFIG || {};
+  const winUrl = windowConfig.appsScriptUrl || windowConfig.url || '';
+  const winCode = windowConfig.gameCode || windowConfig.code || '';
+  if (winUrl && winCode) return {url: winUrl, code: winCode};
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_CLOUD) || 'null');
+    if (stored && stored.url && stored.code) return {url: stored.url, code: stored.code};
+  } catch (e) {}
+  return null;
+}
+function saveCloudConfigToStorage() {
+  if (!cloudConfig) return;
+  localStorage.setItem(STORAGE_CLOUD, JSON.stringify(cloudConfig));
+}
+function isRemoteEnabled() {
+  return !!(cloudConfig && cloudConfig.url && cloudConfig.code);
+}
+function cloudStatus(text, kind='success') {
+  const el = $('#cloudStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'status ' + kind;
+  el.style.display = 'block';
+}
+function appendQuery(url, params) {
+  const joiner = url.includes('?') ? '&' : '?';
+  const query = new URLSearchParams(params).toString();
+  return query ? url + joiner + query : url;
+}
+async function remoteCall(action, body) {
+  const target = appendQuery(cloudConfig.url, { action, code: cloudConfig.code });
+  const init = body ? {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(body)
+  } : {};
+  const res = await fetch(target, init);
+  const data = await res.json();
+  if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || 'Google Sheet 後端連線失敗');
+  return data;
+}
+async function fetchRemotePlayers() {
+  const data = await remoteCall('players');
+  if (!Array.isArray(data.players)) throw new Error('後端資料格式錯誤');
+  return normalizePlayers(data.players);
+}
+async function syncRemotePlayers() {
+  if (!isRemoteEnabled()) {
+    cloudStatus('尚未設定 Apps Script 網址與活動代碼，目前為本機模式。', 'error');
+    return;
+  }
+  const loaded = await fetchRemotePlayers();
+  players = loaded;
+  savePlayers();
+  renderPlayers();
+  renderHost();
+  cloudStatus(`已從 Google Sheet 同步 ${players.length} 位玩家。`, 'success');
+}
 function loadState() {
   try { players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]') || []; } catch { players = []; }
   try { game = JSON.parse(localStorage.getItem(STORAGE_GAME) || 'null'); } catch { game = null; }
@@ -448,12 +529,27 @@ function renderHistoryInHost() {
 const originalRenderHost = renderHost;
 renderHost = function() { originalRenderHost(); renderHistoryInHost(); };
 
-$('#playerForm').addEventListener('submit', e => {
+$('#playerForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('#playerName').value.trim();
   const goodGift = $('#goodGift').value.trim();
   const badGift = $('#badGift').value.trim();
   if (!name || !goodGift || !badGift) return;
+  if (isRemoteEnabled()) {
+    try {
+      const data = await remoteCall('submitPlayer', {code:cloudConfig.code, name, goodGift, badGift});
+      players = normalizePlayers(data.players);
+      savePlayers();
+      $('#playerForm').reset();
+      renderPlayers(); renderHost();
+      setStatus($('#playerStatus'), `${name} 已寫入 Google Sheet！`, 'success');
+      cloudStatus(`${name} 已寫入 Google Sheet。目前共 ${players.length} 位玩家。`, 'success');
+    } catch (err) {
+      setStatus($('#playerStatus'), 'Google Sheet 寫入失敗，請稍後再試。', 'error');
+      cloudStatus('Google Sheet 寫入失敗：' + err.message, 'error');
+    }
+    return;
+  }
   if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
     setStatus($('#playerStatus'), `「${name}」已經登錄過了，請換一个名字或先刪除舊資料。`.replace('一个','一個'), 'error');
     return;
@@ -461,8 +557,7 @@ $('#playerForm').addEventListener('submit', e => {
   players.push({id:uid(), name, goodGift, badGift});
   savePlayers();
   $('#playerForm').reset();
-  renderPlayers();
-  renderHost();
+  renderPlayers(); renderHost();
   setStatus($('#playerStatus'), `${name} 登錄完成！`, 'success');
 });
 $('#clearInputs').addEventListener('click', () => $('#playerForm').reset());
@@ -524,10 +619,61 @@ document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click
   document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === btn));
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === btn.dataset.tab));
 }));
+$('#saveCloudConfig').addEventListener('click', async () => {
+  const url = $('#appsScriptUrl').value.trim();
+  const code = $('#gameCodeInput').value.trim();
+  if (!url || !code) {
+    cloudStatus('請填入 Apps Script 網址與活動代碼。', 'error');
+    return;
+  }
+  cloudConfig = {url, code};
+  saveCloudConfigToStorage();
+  cloudStatus('設定已儲存，正在測試 Google Sheet 連線...', 'success');
+  try {
+    await syncRemotePlayers();
+  } catch (err) {
+    cloudStatus('連線失敗：' + err.message, 'error');
+  }
+});
+$('#syncPlayers').addEventListener('click', async () => {
+  try { await syncRemotePlayers(); } catch (err) { cloudStatus('同步失敗：' + err.message, 'error'); }
+});
+$('#syncPlayersHost').addEventListener('click', async () => {
+  if (!isRemoteEnabled()) {
+    setStatus($('#hostStatus'), '尚未設定 Google Sheet 後端。', 'error');
+    return;
+  }
+  try {
+    await syncRemotePlayers();
+    setStatus($('#hostStatus'), `已同步 ${players.length} 位玩家。`, 'success');
+  } catch (err) {
+    setStatus($('#hostStatus'), '同步失敗：' + err.message, 'error');
+  }
+});
+$('#copyInviteLink').addEventListener('click', async () => {
+  if (!isRemoteEnabled()) {
+    cloudStatus('請先設定 Apps Script 網址與活動代碼。', 'error');
+    return;
+  }
+  const link = `${location.origin}${location.pathname}?api=${encodeURIComponent(cloudConfig.url)}&code=${encodeURIComponent(cloudConfig.code)}`;
+  await navigator.clipboard.writeText(link);
+  cloudStatus('邀請連結已複製，直接分享給公會朋友即可。', 'success');
+});
+async function initRemote() {
+  cloudConfig = loadCloudConfig();
+  if (cloudConfig) {
+    $('#appsScriptUrl').value = cloudConfig.url;
+    $('#gameCodeInput').value = cloudConfig.code;
+    cloudStatus('已載入 Google Sheet 後端設定，正在同步名單...', 'success'); 
+    try { await syncRemotePlayers(); } catch (err) { cloudStatus('同步失敗：' + err.message, 'error'); }
+  }
+}
 loadState();
 renderPlayers();
 renderHost();
+initRemote();
 </script>
 </body>
 </html>
+
 

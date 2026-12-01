@@ -11,6 +11,18 @@
 - 開箱顯示禮物、提供者與好／壞禮物
 - 自動換下一位、保留抽獎紀錄
 - 支援匯出／匯入玩家名單 JSON
+- 支援 Google Sheet + Apps Script 後端
+
+## Google Sheet 後端設定
+
+1. 建立 Google Sheet
+2. 在 Google Sheet 開啟「擴充功能 → Apps Script」
+3. 把 `apps-script/Code.gs` 的程式碼貼到 Code.gs
+4. 部署為「網頁應用程式」，存取權選「任何人」
+5. 把部署後的 `/exec` 網址貼到網頁的「Apps Script 網址」欄位
+6. 設定一組活動代碼，例如 `GUILD2026`
+7. 按「儲存並啟用」，再按「同步 Google Sheet 名單」
+8. 如果要給公會朋友直接用，按「複製邀請連結」
 
 ## 玩法
 

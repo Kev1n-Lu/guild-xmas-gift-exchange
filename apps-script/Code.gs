@@ -47,7 +47,7 @@ function readPlayers_(code) {
   const sheet = getSheet_();
   const values = sheet.getDataRange().getValues();
   const players = [];
-  for (let i = 1; i < values.length; i++) {
+  for (let i = 0; i < values.length; i++) {
     const row = values[i];
     const rowCode = String(row[1] || '').trim();
     if (rowCode !== code) continue;
@@ -62,3 +62,4 @@ function readPlayers_(code) {
 function json_(object) {
   return ContentService.createTextOutput(JSON.stringify(object)).setMimeType(ContentService.MimeType.JSON);
 }
+

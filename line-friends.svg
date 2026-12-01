@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 140">
+  <g fill="none" stroke="#6B4F45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- bear -->
+    <circle cx="90" cy="90" r="18" fill="#B3744C"/>
+    <circle cx="150" cy="90" r="18" fill="#B3744C"/>
+    <path d="M100 68h40a22 22 0 0 1 22 22v10a22 22 0 0 1-22 22h-40a22 22 0 0 1-22-22V90a22 22 0 0 1 22-22z" fill="#B3744C"/>
+    <path d="M105 105h30a15 15 0 0 1 0 10h-30a15 15 0 0 1 0-10z" fill="#F5DFC8"/>
+    <circle cx="105" cy="90" r="5" fill="#3E2A27"/>
+    <circle cx="135" cy="90" r="5" fill="#3E2A27"/>
+    <path d="M110 102q10 6 20 0" stroke-width="6"/>
+    <!-- rabbit -->
+    <ellipse cx="230" cy="50" rx="12" ry="28" fill="#fff"/>
+    <ellipse cx="270" cy="50" rx="12" ry="28" fill="#fff"/>
+    <path d="M230 40v40a10 10 0 0 0 20 0V40" stroke="none" fill="#F0AAB8"/>
+    <path d="M270 40v40a10 10 0 0 1-20 0V40" stroke="none" fill="#F0AAB8"/>
+    <circle cx="250" cy="98" r="18" fill="#fff"/>
+    <circle cx="240" cy="90" r="4" fill="#39322F"/>
+    <circle cx="260" cy="90" r="4" fill="#39322F"/>
+    <path d="M240 106h20a10 10 0 0 1 0 8h-20a10 10 0 0 1 0-8z" fill="#F0AAB8"/>
+    <path d="M242 94q8 8 16 0" stroke-width="5"/>
+    <!-- duck -->
+    <circle cx="350" cy="98" r="20" fill="#FFD166"/>
+    <circle cx="338" cy="88" r="4" fill="#3E2A27"/>
+    <circle cx="362" cy="88" r="4" fill="#3E2A27"/>
+    <path d="M352 76h16l8 10-8 10h-16z" fill="#F2994A"/>
+    <path d="M342 106h26a13 13 0 0 1 0 10h-26a13 13 0 0 1 0-10z" fill="#F2994A"/>
+    <!-- cat -->
+    <path d="M420 68v-24l16 12h32l16-12v24" fill="#F7CDBE"/>
+    <path d="M448 74a26 26 0 0 1 26 26v0a26 26 0 0 1-26 26h-26a26 26 0 0 1-26-26v-0a26 26 0 0 1 26-26z" fill="#F7CDBE"/>
+    <circle cx="436" cy="92" r="4" fill="#3E2A27"/>
+    <circle cx="464" cy="92" r="4" fill="#3E2A27"/>
+    <path d="M442 108h20a10 10 0 0 1 0 8h-20a10 10 0 0 1 0-8z" fill="#fff"/>
+    <path d="M442 104q10 6 20 0" stroke-width="5"/>
+    <!-- hearts and stars -->
+    <path d="M530 100c0-12 9-20 20-20s20 8 20 20-9 16-20 24-20-12-20-24z" fill="#F2969B"/>
+    <path d="M560 100c0-12 9-20 20-20s20 8 20 20-9 16-20 24-20-12-20-24z" fill="#F2969B"/>
+    <path d="M520 50l6 12h12l-9 8 3 12-12-7-12 7 3-12-9-8h12z" fill="#FFC94D"/>
+    <path d="M590 50l6 12h12l-9 8 3 12-12-7-12 7 3-12-9-8h12z" fill="#FFC94D"/>
+  </g>
+</svg>

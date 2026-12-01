@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 170">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#283b6b"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffac4b"/>
+      <stop offset="1" stop-color="#e4573f"/>
+    </linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6c48c8"/>
+      <stop offset="1" stop-color="#1b1431"/>
+    </linearGradient>
+    <linearGradient id="time" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6f2ff"/>
+      <stop offset="1" stop-color="#8ba6f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="620" height="170" fill="url(#sky)"/>
+  <!-- Dark Dragon King -->
+  <g stroke="#0d0a18" stroke-width="7" stroke-linejoin="round">
+    <path d="M30 82h140v42H30z" fill="#241b3b"/>
+    <path d="M56 82v-30l-18 20 18 20" fill="#5b3fa4"/>
+    <path d="M144 82v-30l18 20-18 20" fill="#5b3fa4"/>
+    <circle cx="80" cy="104" r="10" fill="#8f76e0"/>
+    <circle cx="120" cy="104" r="10" fill="#8f76e0"/>
+    <path d="M56 132h90v22H56z" fill="#2b1f47"/>
+  </g>
+  <!-- 殘暴炎魔 -->
+  <g stroke="#0d0a18" stroke-width="7" stroke-linejoin="round">
+    <path d="M220 82h180v44H220z" fill="#c94a2f"/>
+    <path d="M262 82v-22l22 22 22-22" fill="#ffce66"/>
+    <path d="M310 82v-22l22 22" fill="#ffce66"/>
+    <circle cx="280" cy="104" r="8" fill="#ffde7a"/>
+    <circle cx="340" cy="104" r="8" fill="#ffde7a"/>
+    <path d="M274 132h72v20h-72z" fill="#8b2f26"/>
+  </g>
+  <!-- 拉圖斯 -->
+  <g stroke="#0d0a18" stroke-width="7" stroke-linejoin="round">
+    <path d="M440 88h150v34H440z" fill="#7f8fdc"/>
+    <path d="M470 88v-24l24 24 24-24" fill="#d5f0ff"/>
+    <circle cx="495" cy="106" r="9" fill="#ffffff"/>
+    <circle cx="535" cy="106" r="9" fill="#ffffff"/>
+    <path d="M464 128h112v18H464z" fill="#8d9ff2"/>
+  </g>
+  <!-- energy bursts -->
+  <g fill="#f9f6e1" opacity=".75">
+    <rect x="20" y="22" width="16" height="6"/>
+    <rect x="116" y="18" width="12" height="6"/>
+    <rect x="512" y="22" width="16" height="6"/>
+  </g>
+</svg>

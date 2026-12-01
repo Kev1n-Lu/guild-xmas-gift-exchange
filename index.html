@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公會聖誕交換禮物 Party</title>
+<meta name="description" content="公會一起玩的聖誕交換禮物遊戲：登錄好禮物與壞禮物，主持人抽隨機順序，玩家依序挑選不能選自己的箱子。">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #08131f;
+  --panel: rgba(255,255,255,.08);
+  --panel-strong: rgba(255,255,255,.13);
+  --border: rgba(255,255,255,.18);
+  --text: #f7fbff;
+  --muted: #b8c7d7;
+  --gold: #ffd166;
+  --red: #ff5964;
+  --green: #53d769;
+  --blue: #67b7ff;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  padding: 24px 16px 56px;
+  color: var(--text);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(255,93,86,.28), transparent 34%),
+    radial-gradient(circle at 82% 12%, rgba(1,150,199,.28), transparent 34%),
+    radial-gradient(circle at 50% 100%, rgba(12,181,119,.20), transparent 38%),
+    linear-gradient(180deg, #07111a, #0b1d2a 55%, #132b31);
+  background-attachment: fixed;
+}
+.container { max-width: 980px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 28px; }
+.title { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+h1 { margin:0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.04em; }
+h1 span { filter: drop-shadow(0 0 20px rgba(255,93,86,.55)); }
+.subtitle { margin: 12px auto 0; max-width: 685px; color: var(--muted); line-height:1.7; }
+.tabs {
+  display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin: 26px 0 20px; background: var(--panel); border:1px solid var(--border);
+  padding:8px; border-radius: 18px; backdrop-filter: blur(12px);
+}
+.tab-btn {
+  border:0; border-radius:13px; background:transparent; color:var(--muted);
+  padding:13px 12px; font: inherit; font-weight:700; cursor:pointer; transition:.2s;
+}
+.tab-btn:hover, .tab-btn.active { background:var(--panel-strong); color:var(--text); transform:translateY(-1px); }
+.tab-btn.active { box-shadow: inset 0 -3px 0 var(--red); }
+.card {
+  background: var(--panel); border:1px solid var(--border); border-radius:22px;
+  padding: 24px; box-shadow: 0 22px 60px rgba(0,0,0,.22); backdrop-filter: blur(14px);
+}
+.card + .card { margin-top: 20px; }
+h2 { display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:1.35rem; }
+h3 { margin:0 0 12px; font-size:1.1rem; color:var(--gold); }
+.form-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; }
+label { display:grid; gap:7px; color:var(--gold); font-size:.88rem; font-weight:700; }
+input, textarea, select {
+  width:100%; border:1px solid var(--border); border-radius:12px; color:var(--text);
+  background:rgba(0,0,0,.24); padding:12px 13px; font:inherit; outline:none; transition:.2s;
+}
+textarea { min-height:96px; resize:vertical; }
+input:focus, textarea:focus { border-color:var(--red); box-shadow:0 0 0 4px rgba(255,93,86,.14); }
+.actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; }
+button { font:inherit; font-weight:800; cursor:pointer; border:0; border-radius:12px; transition:.2s; }
+.btn { padding:13px 22px; background:linear-gradient(135deg,#ff5964,#d92662); color:#fff; box-shadow:0 12px 28px rgba(255,89,100,.28); }
+.btn:hover { transform:translateY(-2px); }
+.btn.green { background:linear-gradient(135deg,#29b36b,#0b8457); box-shadow:0 12px 28px rgba(41,179,107,.28); }
+.btn.blue { background:linear-gradient(135deg,#38bdf8,#2563eb); box-shadow:0 12px 28px rgba(56,189,248,.28); }
+.btn.ghost { background:rgba(255,255,255,.10); color:var(--text); border:1px solid var(--border); box-shadow:none; }
+.btn.small { padding:8px 13px; font-size:.82rem; border-radius:9px; }
+.btn:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+.notice { color:var(--muted); font-size:.88rem; line-height:1.7; }
+.status { border-radius:14px; padding:12px; background:rgba(103,183,255,.10); border:1px solid rgba(103,183,255,.25); color:#d7ecff; }
+.status.error { background:rgba(255,93,86,.12); border-color:rgba(255,93,86,.3); color:#ffd8dc; }
+.status.success { background:rgba(83,215,105,.12); border-color:rgba(83,215,105,.28); color:#dcffe1; }
+.progress-wrap { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+.progress { height:11px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; flex:1; min-width:190px; }
+.progress > div { height:100%; background:linear-gradient(90deg,#ffd166,#ff5964); transition:.4s; }
+.people { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.person { background:rgba(0,0,0,.20); border:1px solid var(--border); border-radius:15px; padding:14px; }
+.person-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.person-name { font-size:1.1rem; font-weight:900; color:var(--gold); overflow-wrap:anywhere; }
+.person-body { margin-top:12px; display:grid; gap:8px; color:var(--muted); font-size:.88rem; line-height:1.55; }
+.person-body b { color:var(--text); }
+.gift-label { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.75rem; margin-right:6px; }
+.gift-good { background:rgba(83,215,105,.18); color:#a7f3b3; }
+.gift-bad { background:rgba(255,93,86,.18); color:#ffb7bd; }
+.empty { padding:38px 20px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:16px; }
+.order { list-style:none; display:flex; flex-wrap:wrap; gap:10px; padding:0; margin:0; }
+.order li { background:rgba(0,0,0,.25); border:1px solid var(--border); border-radius:999px; padding:9px 15px; font-weight:800; }
+.order li.current { border-color:var(--red); background:rgba(255,93,86,.2); color:#fff; }
+.order li.done { opacity:.45; text-decoration:line-through; }
+.host-turn { display:grid; grid-template-columns: 1.3fr .7fr; gap:20px; align-items:center; padding:22px; border-radius:18px; background:linear-gradient(135deg,rgba(255,93,86,.18),rgba(255,209,102,.10)); border:1px solid rgba(255,209,102,.3); }
+.turn-name { font-size:clamp(2.2rem,7vw,3.7rem); line-height:1.1; font-weight:900; color:#fff; overflow-wrap:anywhere; }
+.turn-label { color:var(--gold); font-weight:800; letter-spacing:.12em; font-size:.85rem; }
+.boxes { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+.box { position:relative; min-height:180px; border-radius:18px; border:1px solid rgba(255,209,102,.35); background:linear-gradient(145deg,#8b1e2d,#a33327 55%,#5b1120); padding:18px; color:#fff; display:grid; align-content:end; gap:8px; overflow:hidden; transition:.25s; }
+.box:before { content:"🎁"; position:absolute; inset:auto auto 68px 50%; transform:translateX(-50%); font-size:2.6rem; }
+.box:hover { transform:translateY(-5px) rotate(-1deg); border-color:var(--gold); box-shadow:0 18px 42px rgba(0,0,0,.33); }
+.box-owner { font-weight:900; font-size:1.05rem; overflow-wrap:anywhere; }
+.box-type { font-size:.75rem; color:#ffe1a8; letter-spacing:.1em; }
+.reveal { max-width:620px; margin:0 auto; text-align:center; border-radius:20px; padding:30px; background:linear-gradient(135deg,rgba(255,209,102,.17),rgba(255,93,86,.15)); border:1px solid rgba(255,209,102,.35); }
+.reveal .big { font-size:clamp(2.4rem,8vw,4.5rem); margin:10px 0; }
+.reveal .giver { color:var(--gold); font-size:.95rem; font-weight:800; letter-spacing:.12em; }
+.reveal .gift-text { font-size:1.35rem; line-height:1.7; font-weight:900; }
+.reveal .tag { display:inline-block; margin:0 6px 14px; padding:5px 14px; border-radius:999px; font-weight:900; }
+.history { list-style:none; padding:0; display:grid; gap:12px; }
+.history li { background:rgba(0,0,0,.20); border:1px solid var(--border); border-radius:15px; padding:15px; }
+.history-row { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font-size:.85rem; flex-wrap:wrap; }
+.history b { color:#fff; }
+.help { list-style:none; padding:0; display:grid; gap:12px; }
+.help li { display:flex; gap:12px; align-items:flex-start; }
+.step { flex:0 0 auto; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:var(--red); font-weight:900; }
+footer { text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-height:1.7; margin-top:30px; }
+[data-view] { display:none; }
+[data-view].active { display:block; }
+@media (max-width:720px) {
+  .form-grid, .people, .host-turn { grid-template-columns:1fr; }
+  .tabs { grid-template-columns:1fr; }
+  .card { padding:18px; border-radius:18px; }
+  .box { min-height:160px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title"><h1>🎄 公會聖誕交換禮物 🎁</h1></div>
+    <p class="subtitle">先登錄名字與「好禮物／壞禮物」，主持人建立隨機出場順序後，每位玩家從 <b>不能選自己</b> 的箱子中挑一個。</p>
+  </header>
+
+  <nav class="tabs" aria-label="主要功能">
+    <button class="tab-btn active" data-tab="register" type="button">📝 玩家登錄</button>
+    <button class="tab-btn" data-tab="host" type="button">🎅 主持人抽獎</button>
+    <button class="tab-btn" data-tab="help" type="button">📋 遊戲規則</button>
+  </nav>
+
+  <main>
+    <section data-view="register" class="active">
+      <div class="card">
+        <h2>玩家登錄</h2>
+        <div class="progress-wrap">
+          <div class="progress" aria-hidden="true"><div id="playerProgress" style="width:0%"></div></div>
+          <strong id="playerCountText">目前 0 位，建議 15 位</strong>
+        </div>
+        <form id="playerForm">
+          <div class="form-grid">
+            <label>玩家名字<input id="playerName" maxlength="20" placeholder="例如：Kevin" required></label>
+            <label>好禮物<input id="goodGift" maxlength="70" placeholder="想被抽到的厲害禮物" required></label>
+            <label>壞禮物<input id="badGift" maxlength="70" placeholder="可能被抽到的爆笑／雷禮物" required></label>
+          </div>
+          <div class="actions">
+            <button class="btn green" type="submit">加入玩家</button>
+            <button class="btn ghost small" type="button" id="clearInputs">清空輸入</button>
+            <span class="notice">資料會存在這台瀏覽器；換電腦請先匯出備份。</span>
+          </div>
+        </form>
+        <p id="playerStatus" class="status" style="display:none"></p>
+      </div>
+
+      <div class="card">
+        <h2>玩家名單</h2>
+        <div class="actions" style="margin:0 0 16px">
+          <button class="btn blue small" id="exportData" type="button">匯出 JSON</button>
+          <button class="btn ghost small" id="copyData" type="button">複製名單 JSON</button>
+          <button class="btn ghost small" id="clearPlayers" type="button">清除全部玩家</button>
+        </div>
+        <ul class="people" id="playerList"></ul>
+      </div>
+
+      <div class="card">
+        <h2>匯入名單</h2>
+        <p class="notice">如果玩家資料是從別台電腦匯出的，把 JSON 貼到下面即可載入。</p>
+        <textarea id="importData" placeholder='[{"name":"Kevin","goodGift":"好禮物","badGift":"壞禮物"}]' aria-label="匯入名單 JSON"></textarea>
+        <div class="actions"><button class="btn blue" id="importButton" type="button">匯入玩家</button></div>
+      </div>
+    </section>
+
+    <section data-view="host">
+      <div class="card">
+        <h2>主持人控制台</h2>
+        <p id="hostStatus" class="status success"></p>
+        <div class="actions">
+          <button class="btn" id="newOrder" type="button">🎲 建立隨機順序</button>
+          <button class="btn ghost" id="resetGame" type="button">重開遊戲（保留玩家）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>出場順序</h2>
+        <ol class="order" id="drawOrder"></ol>
+      </div>
+
+      <div class="card">
+        <h2>本輪抽獎</h2>
+        <div id="drawStage"></div>
+      </div>
+    </section>
+
+    <section data-view="help">
+      <div class="card">
+        <h2>遊戲玩法</h2>
+        <ul class="help">
+          <li><span class="step">1</span><span>每位玩家先登錄名字，並寫下自己的「好禮物」與「壞禮物」。</span></li>
+          <li><span class="step">2</span><span>主持人按下「建立隨機順序」，系統會排列出 15 位玩家的抽獎順序。</span></li>
+          <li><span class="step">3</span><span>畫面顯示該輪抽獎人員的名字，主持人按下「開始抽獎」。</span></li>
+          <li><span class="step">4</span><span>畫面出現箱子，系統保證不會出現自己的禮物；由抽獎人點一個箱子。</span></li>
+          <li><span class="step">5</span><span>箱子打開後顯示禮物、提供者與好／壞類型，並自動換下一位玩家。</span></li>
+        </ul>
+        <p class="notice" style="margin-top:18px">每人會登記兩種禮物，每輪箱子會從尚未被抽走的禮物中隨機組成。被抽走的禮物不會重複出現。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    此網頁為前端靜態遊戲，玩家資料僅保存在瀏覽器 localStorage。<br>
+    適合公會聚會時由主持人操作同一台電腦 / 投影機。
+  </footer>
+</div>
+
+<script>
+const STORAGE_PLAYERS = 'guild-xmas-players-v1';
+const STORAGE_GAME = 'guild-xmas-game-v1';
+const $ = s => document.querySelector(s);
+let players = [];
+let game = null;
+
+function setStatus(el, text, kind='success') {
+  el.textContent = text;
+  el.className = 'status ' + kind;
+  el.style.display = 'block';
+}
+function savePlayers() { localStorage.setItem(STORAGE_PLAYERS, JSON.stringify(players)); }
+function saveGame() { localStorage.setItem(STORAGE_GAME, JSON.stringify(game)); }
+function loadState() {
+  try { players = JSON.parse(localStorage.getItem(STORAGE_PLAYERS) || '[]') || []; } catch { players = []; }
+  try { game = JSON.parse(localStorage.getItem(STORAGE_GAME) || 'null'); } catch { game = null; }
+  if (!Array.isArray(players)) players = [];
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function giftPool() {
+  const pool = [];
+  players.forEach(p => {
+    pool.push({ownerId:p.id, ownerName:p.name, type:'good', text:p.goodGift});
+    pool.push({ownerId:p.id, ownerName:p.name, type:'bad', text:p.badGift});
+  });
+  return pool;
+}
+function normalizePlayers(input) {
+  return input.map(x => ({
+    id: x.id || uid(),
+    name: String(x.name || '').trim(),
+    goodGift: String(x.goodGift || '').trim(),
+    badGift: String(x.badGift || '').trim()
+  })).filter(x => x.name && x.goodGift && x.badGift);
+}
+
+function renderPlayers() {
+  const list = $('#playerList');
+  list.innerHTML = '';
+  if (!players.length) {
+    list.innerHTML = '<li class="empty">還沒有玩家，快邀公會夥伴登錄禮物！</li>';
+  }
+  players.forEach(p => {
+    const li = document.createElement('li');
+    li.className = 'person';
+    li.innerHTML = `
+      <div class="person-head">
+        <div class="person-name"></div>
+        <button class="btn ghost small" data-remove="${p.id}">刪除</button>
+      </div>
+      <div class="person-body">
+        <div><span class="gift-label gift-good">好禮</span><b></b></div>
+        <div><span class="gift-label gift-bad">壞禮</span><b></b></div>
+      </div>`;
+    li.querySelector('.person-name').textContent = p.name;
+    const gifts = li.querySelectorAll('.person-body b');
+    gifts[0].textContent = p.goodGift;
+    gifts[1].textContent = p.badGift;
+    list.appendChild(li);
+  });
+  const pct = Math.min(100, players.length / 15 * 100);
+  $('#playerProgress').style.width = pct + '%';
+  $('#playerCountText').textContent = `目前 ${players.length} 位，建議 15 位`;
+}
+function renderHost() {
+  const orderEl = $('#drawOrder');
+  orderEl.innerHTML = '';
+  if (!game) {
+    orderEl.innerHTML = '<li class="empty">尚未建立順序。玩家登錄完成後，按上方「建立隨機順序」。</li>';
+    $('#drawStage').innerHTML = '';
+    setStatus($('#hostStatus'), `目前有 ${players.length} 位玩家，至少需要 2 位才能開始。`, players.length ? 'success' : 'error');
+    return;
+  }
+  game.order.forEach((id, index) => {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    const li = document.createElement('li');
+    li.textContent = `${index + 1}. ${p.name}`;
+    if (index < game.turnIndex) li.classList.add('done');
+    if (index === game.turnIndex) li.classList.add('current');
+    orderEl.appendChild(li);
+  });
+  setStatus($('#hostStatus'), game.finished ? '遊戲已結束 🎉 可以重開一輪或建立新順序。' : `第 ${game.turnIndex + 1} / ${game.order.length} 位準備抽獎。`, game.finished ? 'success' : 'success');
+  renderDrawStage();
+}
+function renderDrawStage() {
+  const stage = $('#drawStage');
+  if (!game || game.finished) {
+    stage.innerHTML = '<div class="empty">目前沒有進行中的抽獎輪。</div>';
+    return;
+  }
+  if (!game.currentBoxes) {
+    const p = players.find(x => x.id === game.order[game.turnIndex]);
+    stage.innerHTML = `
+      <div class="host-turn">
+        <div>
+          <div class="turn-label">THIS ROUND PLAYER</div>
+          <div class="turn-name"></div>
+        </div>
+        <button class="btn" id="startDraw">開始抽獎</button>
+      </div>`;
+    stage.querySelector('.turn-name').textContent = p.name;
+    stage.querySelector('#startDraw').onclick = startDraw;
+    return;
+  }
+  const p = players.find(x => x.id === game.order[game.turnIndex]);
+  const title = document.createElement('p');
+  title.className = 'notice';
+  title.style.margin = '0 0 18px';
+  title.innerHTML = `<b style="color:#fff"></b>，請挑一個箱子（自己已經被排除）`;
+  title.querySelector('b').textContent = p.name;
+  const boxes = document.createElement('div');
+  boxes.className = 'boxes';
+  const fragment = document.createDocumentFragment();
+  game.currentBoxes.forEach((giftId, i) => {
+    const available = game.availableGifts.find(x => x.id === giftId);
+    if (!available) return;
+    const b = document.createElement('button');
+    b.className = 'box';
+    b.type = 'button';
+    b.innerHTML = `<span class="box-type">CHOOSE ME</span><span class="box-owner"></span>`;
+    b.querySelector('.box-owner').textContent = available.ownerName;
+    b.onclick = () => openBox(i);
+    fragment.appendChild(b);
+  });
+  boxes.appendChild(fragment);
+  stage.replaceChildren(title, boxes);
+}
+function startDraw() {
+  const currentPlayerId = game.order[game.turnIndex];
+  let eligible = game.availableGifts.filter(x => x.ownerId !== currentPlayerId);
+  if (!eligible.length) {
+    setStatus($('#hostStatus'), '沒有可抽的其他玩家禮物，請重開遊戲。', 'error');
+    return;
+  }
+  const want = Math.max(1, Math.min(eligible.length, players.length - 1));
+  game.currentBoxes = shuffle(eligible).slice(0, want).map(x => x.id);
+  saveGame();
+  renderHost();
+}
+function openBox(index) {
+  const giftId = game.currentBoxes[index];
+  const gift = game.availableGifts.find(x => x.id === giftId);
+  if (!gift) return;
+  const player = players.find(x => x.id === game.order[game.turnIndex]);
+  game.availableGifts = game.availableGifts.filter(x => x.id !== giftId);
+  game.history.push({playerName:player.name, ...gift});
+  game.currentBoxes = null;
+  game.turnIndex++;
+  game.finished = game.turnIndex >= game.order.length;
+  saveGame();
+  renderHost();
+  const stage = $('#drawStage');
+  const reveal = document.createElement('div');
+  reveal.className = 'reveal';
+  reveal.innerHTML = `
+    <div class="giver"></div>
+    <div class="big">🎁</div>
+    <div class="gift-text"></div>
+    <div><span class="tag"></span></div>
+    <p class="notice"></p>
+    <button class="btn blue" type="button">繼續</button>`;
+  reveal.querySelector('.giver').textContent = `FROM ${gift.ownerName}`;
+  reveal.querySelector('.gift-text').textContent = gift.text;
+  const tag = reveal.querySelector('.tag');
+  tag.textContent = gift.type === 'good' ? '好禮物' : '壞禮物';
+  tag.style.background = gift.type === 'good' ? 'rgba(83,215,105,.24)' : 'rgba(255,93,86,.24)';
+  tag.style.color = gift.type === 'good' ? '#a7f3b3' : '#ffb7bd';
+  const note = game.finished ? '遊戲結束！公會聖誕快樂 🎄' : `下一位：${players.find(x => x.id === game.order[game.turnIndex]).name}`;
+  reveal.querySelector('.notice').textContent = note;
+  reveal.querySelector('button').onclick = renderHost;
+  stage.replaceChildren(reveal);
+}
+function createOrder() {
+  if (players.length < 2) return;
+  game = {
+    order: shuffle(players.map(p => p.id)),
+    turnIndex: 0,
+    finished: false,
+    availableGifts: giftPool().map(x => ({...x, id: uid()})),
+    currentBoxes: null,
+    history: []
+  };
+  saveGame();
+  renderHost();
+}
+function renderHistoryInHost() {
+  let section = document.querySelector('[data-view="host"] .history');
+  if (!section) {
+    const closestCard = document.querySelector('[data-view="host"] .card:last-of-type');
+    const card = document.createElement('div');
+    card.className = 'card';
+    const h = document.createElement('h2'); h.textContent = '抽獎紀錄';
+    const ul = document.createElement('ul'); ul.className='history';
+    card.replaceChildren(h, ul);
+    closestCard.after(card);
+    section = ul;
+  }
+  section.innerHTML = '';
+  if (game && game.history.length) {
+    game.history.forEach(x => {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="history-row"><span>玩家：<b></b></span><span>提供者：<b></b></span><span>類型：<b style="color:#ffd166"></b></span></div><div class="gift-text"></div>`;
+      li.querySelectorAll('.history-row b')[0].textContent = x.playerName;
+      li.querySelectorAll('.history-row b')[1].textContent = x.ownerName;
+      li.querySelectorAll('.history-row b')[2].textContent = x.type === 'good' ? '好禮' : '壞禮';
+      li.querySelector('.gift-text').textContent = x.text;
+      section.appendChild(li);
+    });
+  } else {
+    section.innerHTML = '<li class="empty">還沒有抽獎紀錄。</li>';
+  }
+}
+const originalRenderHost = renderHost;
+renderHost = function() { originalRenderHost(); renderHistoryInHost(); };
+
+$('#playerForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#playerName').value.trim();
+  const goodGift = $('#goodGift').value.trim();
+  const badGift = $('#badGift').value.trim();
+  if (!name || !goodGift || !badGift) return;
+  if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    setStatus($('#playerStatus'), `「${name}」已經登錄過了，請換一个名字或先刪除舊資料。`.replace('一个','一個'), 'error');
+    return;
+  }
+  players.push({id:uid(), name, goodGift, badGift});
+  savePlayers();
+  $('#playerForm').reset();
+  renderPlayers();
+  renderHost();
+  setStatus($('#playerStatus'), `${name} 登錄完成！`, 'success');
+});
+$('#clearInputs').addEventListener('click', () => $('#playerForm').reset());
+$('#playerList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-remove]');
+  if (!btn) return;
+  players = players.filter(p => p.id !== btn.dataset.remove);
+  if (game) game = null;
+  savePlayers(); saveGame();
+  renderPlayers(); renderHost();
+});
+$('#clearPlayers').addEventListener('click', () => {
+  if (!confirm('確定清除所有玩家與遊戲資料？')) return;
+  players = []; game = null;
+  savePlayers(); saveGame();
+  renderPlayers(); renderHost();
+  setStatus($('#playerStatus'), '已清除全部玩家。', 'success');
+});
+$('#newOrder').addEventListener('click', () => {
+  if (players.length < 2) {
+    setStatus($('#hostStatus'), '至少需要 2 位玩家才能建立順序。', 'error');
+    return;
+  }
+  const go = !game || game.finished || confirm('會清空目前遊戲與紀錄，確定重新建立隨機順序？');
+  if (go) createOrder();
+});
+$('#resetGame').addEventListener('click', () => {
+  if (!game || !confirm('確定重開遊戲？玩家資料會保留，抽獎紀錄會清空。')) return;
+  const keepPlayers = players; players = keepPlayers;
+  game = null; saveGame(); renderHost(); createOrder();
+});
+$('#exportData').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(players, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'guild-xmas-players.json';
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$('#copyData').addEventListener('click', async () => {
+  await navigator.clipboard.writeText(JSON.stringify(players));
+  setStatus($('#playerStatus'), '名單 JSON 已複製。', 'success');
+});
+$('#importButton').addEventListener('click', () => {
+  try {
+    const input = JSON.parse($('#importData').value);
+    const incoming = normalizePlayers(Array.isArray(input) ? input : []);
+    let added = 0;
+    incoming.forEach(p => {
+      const exists = players.some(x => x.name.toLowerCase() === p.name.toLowerCase());
+      if (!exists) { players.push(p); added++; }
+    });
+    savePlayers(); renderPlayers(); renderHost();
+    setStatus($('#playerStatus'), `匯入完成，新增 ${added} 位玩家。`, 'success');
+  } catch (err) {
+    setStatus($('#playerStatus'), '匯入失敗：JSON 格式不正確。', 'error');
+  }
+});
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === btn));
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === btn.dataset.tab));
+}));
+loadState();
+renderPlayers();
+renderHost();
+</script>
+</body>
+</html>
+

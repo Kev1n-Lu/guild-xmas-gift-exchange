@@ -68,11 +68,11 @@
   </header>
 
   <div class="card">
-    <h2>玩家頁邀請連結</h2>
+    <h2>玩家頁網址</h2>
     <div id="inviteLink" class="link-box">尚未設定後端，請檢查 config.js。</div>
     <div class="actions">
       <button id="openInviteLink" type="button" class="blue">開啟玩家頁</button>
-      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁連結</button>
+      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁網址</button>
       <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
     </div>
   </div>
@@ -267,7 +267,7 @@ function getInviteUrl() {
   if (!isRemoteEnabled()) return '';
   // host.html 轉成同專案的 index.html，保留 GitHub Pages 子路徑
   const base = location.href.replace(/\/host\.html.*$/, '/');
-  return `${base}?api=${encodeURIComponent(cloudConfig.url)}&code=${encodeURIComponent(cloudConfig.code)}`;
+  return base;
 }
 function updateInviteLink() {
   const url = getInviteUrl();
@@ -279,7 +279,7 @@ $('#copyInviteLink').addEventListener('click', async () => {
   const url = getInviteUrl();
   if (!url) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
   await navigator.clipboard.writeText(url);
-  setStatus('玩家頁邀請連結已複製。', 'success');
+  setStatus('玩家頁網址已複製。', 'success');
 });
 $('#openInviteLink').addEventListener('click', () => {
   const url = getInviteUrl();
@@ -304,3 +304,5 @@ if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex +
 </script>
 </body>
 </html>
+
+

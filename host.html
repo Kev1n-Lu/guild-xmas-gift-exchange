@@ -53,6 +53,9 @@
   .history li { padding:15px; border-radius:14px; background:rgba(0,0,0,.20); border:1px solid var(--border); color:var(--muted); line-height:1.6; }
   .history b { color:#fff; }
   .hidden { display:none; }
+  .link-box { width:100%; min-height:84px; padding:14px; border-radius:14px; background:rgba(0,0,0,.24); border:1px solid var(--border); color:#d7ecff; font-family:"Cascadia Code",Consolas,monospace; font-size:.78rem; line-height:1.6; word-break:break-all; margin-bottom:14px; }
+  .nice-link { color:var(--blue); text-decoration:none; font-weight:800; }
+  .nice-link:hover { text-decoration:underline; }
   footer { margin-top:34px; text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-height:1.7; }
   @media (max-width:720px){ .form-grid{grid-template-columns:1fr} }
 </style>
@@ -75,6 +78,15 @@
       <button id="saveCloudConfig" type="button" class="blue">儲存並啟用</button>
       <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
       <button id="copyInviteLink" type="button" class="ghost">複製玩家頁邀請連結</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>玩家頁邀請連結</h2>
+    <div id="inviteLink" class="link-box">尚未設定後端，先按上方「儲存並啟用」。</div>
+    <div class="actions">
+      <button id="openInviteLink" type="button" class="blue">開啟玩家頁</button>
+      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁連結</button>
     </div>
   </div>
 
@@ -268,14 +280,32 @@ $('#saveCloudConfig').addEventListener('click', async () => {
   const code = $('#gameCodeInput').value.trim();
   if (!url || !code) { setStatus('請填入 Apps Script 網址與活動代碼。', 'error'); return; }
   cloudConfig = {url, code}; saveCloudConfig();
+  updateInviteLink();
   setStatus('後端設定已儲存。', 'success'); await syncPlayers();
 });
 $('#syncPlayers').addEventListener('click', syncPlayers);
+function getInviteUrl() {
+  if (!isRemoteEnabled()) return '';
+  // host.html 轉成同專案的 index.html，保留 GitHub Pages 子路徑
+  const base = location.href.replace(/\/host\.html.*$/, '/');
+  return `${base}?api=${encodeURIComponent(cloudConfig.url)}&code=${encodeURIComponent(cloudConfig.code)}`;
+}
+function updateInviteLink() {
+  const url = getInviteUrl();
+  $('#inviteLink').textContent = url || '尚未設定後端，先按上方「儲存並啟用」。';
+  $('#openInviteLink').disabled = !url;
+  $('#copyInviteLink').disabled = !url;
+}
 $('#copyInviteLink').addEventListener('click', async () => {
-  if (!isRemoteEnabled()) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
-  const link = `${location.origin}/?api=${encodeURIComponent(cloudConfig.url)}&code=${encodeURIComponent(cloudConfig.code)}`;
-  await navigator.clipboard.writeText(link);
+  const url = getInviteUrl();
+  if (!url) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
+  await navigator.clipboard.writeText(url);
   setStatus('玩家頁邀請連結已複製。', 'success');
+});
+$('#openInviteLink').addEventListener('click', () => {
+  const url = getInviteUrl();
+  if (!url) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
+  window.open(url, '_blank', 'noopener');
 });
 $('#newOrder').addEventListener('click', () => {
   if (players.length < 2) { setHostStatus('至少需要 2 位玩家。', 'error'); return; }
@@ -290,6 +320,7 @@ cloudConfig = loadCloudConfig();
 loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
 if (cloudConfig) { $('#appsScriptUrl').value = cloudConfig.url; $('#gameCodeInput').value = cloudConfig.code; }
 if (!isRemoteEnabled()) setStatus('尚未設定 Google Sheet 後端。', 'error');
+updateInviteLink();
 if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex + 1} / ${game.order.length} 位。`, 'success');
 </script>
 </body>

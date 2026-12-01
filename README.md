@@ -62,3 +62,4 @@ python -m http.server 8000
 - Google Sheets 作為資料庫
 - GitHub Pages 部署
 - 設定檔統一放在 `config.js`
+

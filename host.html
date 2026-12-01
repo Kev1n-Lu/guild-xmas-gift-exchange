@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linepay 聖誕交換禮物派對 !!</title>
-<script src="config.js?v=20261201"></script>
+<script src="config.js?v=20261207"></script>
 <style>
   :root { color-scheme: dark; --panel: rgba(255,255,255,.08); --border: rgba(255,255,255,.18); --text:#f7fbff; --muted:#b8c7d7; --gold:#ffd166; --red:#ff5964; --green:#53d769; --blue:#67b7ff; }
   * { box-sizing:border-box; }
@@ -60,7 +60,7 @@
   footer { margin-top:34px; text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-height:1.7; }
   @media (max-width:720px){ .form-grid{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="maple-artale.css?v=20261205">
+<link rel="stylesheet" href="maple-artale.css?v=20261207">
 </head>
 <body>
 <div class="wrap">
@@ -198,6 +198,26 @@ function renderStage() {
   const currentPlayerId = game.order[game.turnIndex];
   const p = players.find(x => x.id === currentPlayerId);
   if (!p) return;
+
+  if (game.selectedBoxIndex !== null && game.selectedBoxIndex !== undefined) {
+    const ownerId = game.ownerOrder[game.turnIndex];
+    const owner = players.find(x => x.id === ownerId);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h2>你選中了 <span>禮物箱 #${game.selectedBoxIndex + 1}</span></h2>
+      <p>這箱是 <b></b> 準備的</p>
+      <div class="actions">
+        <button class="blue" type="button" id="openSelectedBox">開獎</button>
+        <button class="ghost" type="button" id="rerollBoxes">重新抽獎</button>
+      </div>`;
+    card.querySelector('b').textContent = owner ? owner.name : '未知';
+    card.querySelector('#openSelectedBox').onclick = openSelectedBox;
+    card.querySelector('#rerollBoxes').onclick = rerollBoxes;
+    stage.replaceChildren(card);
+    return;
+  }
+
   const title = document.createElement('p');
   title.className = 'note';
   title.style.margin = '0 0 18px';
@@ -212,37 +232,38 @@ function renderStage() {
     box.className = 'giftbox';
     box.type = 'button';
     box.innerHTML = `<span class="owner">禮物箱#${index + 1}</span><span style="font-size:.85rem;color:#6B4F45">點我開箱</span>`;
-    box.onclick = () => openBox(index);
+    box.onclick = () => selectBox(index);
     grid.appendChild(box);
   });
   stage.replaceChildren(title, grid);
 }
 
-function renderHistory() {
-  const list = $('#historyList');
-  list.innerHTML = '';
-  if (!game || !game.history || !game.history.length) { list.innerHTML = '<li>還沒有抽獎紀錄。</li>'; return; }
-  game.history.forEach(item => {
-    const li = document.createElement('li');
-    li.innerHTML = `<b></b> 抽到 <b></b> 提供：<br><span>好禮物 : <b></b> / 壞禮物: <b></b></span>`;
-    li.querySelectorAll('b')[0].textContent = item.playerName;
-    li.querySelectorAll('b')[1].textContent = item.ownerName;
-    li.querySelectorAll('b')[2].textContent = item.goodGift;
-    li.querySelectorAll('b')[3].textContent = item.badGift;
-    list.appendChild(li);
-  });
+function selectBox(index) {
+  game.selectedBoxIndex = index;
+  saveGame();
+  renderStage();
 }
 
-function startRound() {
+function rerollBoxes() {
   const currentPlayerId = game.order[game.turnIndex];
-  let eligible = game.availableGifts.filter(x => x.ownerId !== currentPlayerId);
+  const eligible = game.availableGifts.filter(x => x.ownerId !== currentPlayerId);
   if (!eligible.length) { setHostStatus('沒有可抽的其他玩家禮物，請重開遊戲。', 'error'); return; }
   const want = Math.min(eligible.length, Math.max(2, players.length - 1));
   game.currentBoxes = shuffle(eligible).slice(0, want).map(x => x.id);
+  game.selectedBoxIndex = null;
   saveGame();
-  renderOrder(); renderStage();
+  renderStage();
+  setHostStatus('已重新抽獎，箱子已重新排序。', 'success');
 }
-function openBox(index) {
+
+function startRound() {
+  if (!game) return;
+  game.selectedBoxIndex = null;
+  rerollBoxes();
+  renderOrder();
+}
+
+function openSelectedBox() {
   const ownerId = game.ownerOrder[game.turnIndex];
   const gift = game.availableGifts.find(x => x.ownerId === ownerId);
   if (!gift) return;
@@ -250,6 +271,7 @@ function openBox(index) {
   game.availableGifts = game.availableGifts.filter(x => x.ownerId !== gift.ownerId);
   game.history.push({ playerName: player.name, ownerId: gift.ownerId, ownerName: gift.ownerName, goodGift: gift.goodGift, badGift: gift.badGift });
   game.currentBoxes = null;
+  game.selectedBoxIndex = null;
   game.turnIndex++;
   game.finished = game.turnIndex >= game.order.length;
   saveGame();
@@ -279,18 +301,33 @@ function openBox(index) {
   setHostStatus(game.finished ? '本輪遊戲結束。' : `下一位：${nextPlayer ? nextPlayer.name : '無'}。`, 'success');
 }
 
+function renderHistory() {
+  const list = $('#historyList');
+  list.innerHTML = '';
+  if (!game || !game.history || !game.history.length) { list.innerHTML = '<li>還沒有抽獎紀錄。</li>'; return; }
+  game.history.forEach(item => {
+    const li = document.createElement('li');
+    li.innerHTML = `<b></b> 抽到 <b></b> 提供：<br><span>好禮物 : <b></b> / 壞禮物: <b></b></span>`;
+    li.querySelectorAll('b')[0].textContent = item.playerName;
+    li.querySelectorAll('b')[1].textContent = item.ownerName;
+    li.querySelectorAll('b')[2].textContent = item.goodGift;
+    li.querySelectorAll('b')[3].textContent = item.badGift;
+    list.appendChild(li);
+  });
+}
+
 $('#syncPlayers').addEventListener('click', syncPlayers);
 
 $('#newOrder').addEventListener('click', () => {
   if (players.length < 2) { setHostStatus('至少需要 2 位玩家。', 'error'); return; }
   const drawerOrder = shuffle(players.map(p=>p.id));
   const ownerOrder = drawerOrder.map((_, i) => drawerOrder[(i + 1) % drawerOrder.length]);
-  game = { order: drawerOrder, ownerOrder, turnIndex:0, finished:false, availableGifts: giftPool(players).map(x=>({...x, id: Math.random().toString(36).slice(2)})), currentBoxes:null, history:[] };
+  game = { order: drawerOrder, ownerOrder, turnIndex:0, finished:false, availableGifts: giftPool(players).map(x=>({...x, id: Math.random().toString(36).slice(2)})), currentBoxes:null, selectedBoxIndex:null, history:[] };
   saveGame(); renderOrder(); renderStage(); renderHistory();
   setHostStatus(`已建立隨機順序，共 ${game.order.length} 位玩家。`, 'success');
 });
 $('#startDraw').addEventListener('click', () => { if (!game || game.finished) return; game.currentBoxes = null; startRound(); });
-$('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIndex=0; game.finished=false; game.currentBoxes=null; game.availableGifts=giftPool(players).map(x=>({...x, id:Math.random().toString(36).slice(2)})); game.history=[]; game.ownerOrder = game.order.map((_, i) => game.order[(i + 1) % game.order.length]); saveGame(); renderOrder(); renderStage(); renderHistory(); setHostStatus('已重開本輪遊戲。', 'success'); });
+$('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIndex=0; game.finished=false; game.currentBoxes=null; game.selectedBoxIndex=null; game.availableGifts=giftPool(players).map(x=>({...x, id:Math.random().toString(36).slice(2)})); game.history=[]; game.ownerOrder = game.order.map((_, i) => game.order[(i + 1) % game.order.length]); saveGame(); renderOrder(); renderStage(); renderHistory(); setHostStatus('已重開本輪遊戲。', 'success'); });
 
 cloudConfig = loadCloudConfig();
 loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
@@ -300,6 +337,7 @@ if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex +
 </script>
 </body>
 </html>
+
 
 
 

@@ -78,3 +78,45 @@ button.ghost { color:var(--maple-text); background:rgba(16,23,37,.82); border:2p
 footer { color:rgba(244,231,200,.58); }
 
 @media (max-width:720px) { header::before { width:min(300px,90vw); } }
+
+
+/* Pastel readability tuning for login area and boxes */
+h1, h2, h3 { color:#4B3A34; text-shadow:none; }
+header p, .note, footer { color:#6B4F45; }
+label { color:#6B4F45; }
+
+input, textarea {
+  color:#4B3A34;
+  background:#FFF9F3;
+  border-color:#E7D2C0;
+}
+input:focus, textarea:focus {
+  border-color:#F2A75E;
+  box-shadow:0 0 0 4px rgba(242,167,94,.18);
+}
+
+.tabs, .card, .player, .history li, .link-box, .summary, .turn, .order li, .status {
+  background:#FFF9F3;
+  border-color:#E7D2C0;
+}
+.tabs { background:#FFF9F3; }
+.card { background:#FFF9F3; }
+.player, .history li, .summary, .turn { background:#FFF9F3; }
+.player b, .summary-row b, .history b, .order li, .owner { color:#8B5A3E; }
+.player span, .summary-row, .history li { color:#6B4F45; }
+.link-box { background:#FFF9F3; color:#4B3A34; }
+footer { color:#6B4F45; }
+
+button.blue {
+  color:#4B3A34;
+  background:linear-gradient(135deg,#FFD2B0,#FFB48A);
+  border-color:#F2A75E;
+}
+button.ghost {
+  color:#4B3A34;
+  background:#FFF3E8;
+  border-color:#E7D2C0;
+}
+
+.status.success { background:#F2FAF4; border-color:#BCE0C8; color:#387F5F; }
+.status.error { background:#FFF3F3; border-color:#EFC7C7; color:#B75C5C; }

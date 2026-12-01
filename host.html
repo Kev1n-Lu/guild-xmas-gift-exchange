@@ -164,11 +164,11 @@ function renderPlayers() {
   players.forEach(p => {
     const div = document.createElement('div');
     div.className = 'player';
-    div.innerHTML = `<b></b><span></span><span></span>`;
+    div.innerHTML = `<b></b>`;
     div.querySelector('b').textContent = p.name;
-    const spans = div.querySelectorAll('span');
-    spans[0].textContent = '好禮物：' + p.goodGift;
-    spans[1].textContent = '壞禮物：' + p.badGift;
+
+
+
     list.appendChild(div);
   });
 }

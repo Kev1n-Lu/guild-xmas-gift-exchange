@@ -100,7 +100,7 @@
     <ul id="historyList" class="history"></ul>
   </div>
 
-  <footer>主持人專用頁面。<br>玩家請使用玩家登錄頁。</footer>
+  <footer>僅提供"Linepay"公會使用。</footer>
 </div>
 <script>
 const $ = s => document.querySelector(s);
@@ -224,10 +224,11 @@ function renderHistory() {
   if (!game || !game.history || !game.history.length) { list.innerHTML = '<li>還沒有抽獎紀錄。</li>'; return; }
   game.history.forEach(item => {
     const li = document.createElement('li');
-    li.innerHTML = `<b></b> 抽到 <b></b> 提供：`;
+    li.innerHTML = `<b></b> 抽到 <b></b> 提供：<br><span>好禮物 : <b></b> / 壞禮物: <b></b></span>`;
     li.querySelectorAll('b')[0].textContent = item.playerName;
     li.querySelectorAll('b')[1].textContent = item.ownerName;
-    li.append(document.createTextNode(` 好：${item.goodGift}／壞：${item.badGift}`));
+    li.querySelectorAll('b')[2].textContent = item.goodGift;
+    li.querySelectorAll('b')[3].textContent = item.badGift;
     list.appendChild(li);
   });
 }

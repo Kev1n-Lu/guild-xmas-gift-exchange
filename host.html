@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主持人 - 公會聖誕交換禮物</title>
+<script src="config.js"></script>
+<style>
+  :root { color-scheme: dark; --panel: rgba(255,255,255,.08); --border: rgba(255,255,255,.18); --text:#f7fbff; --muted:#b8c7d7; --gold:#ffd166; --red:#ff5964; --green:#53d769; --blue:#67b7ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:36px 18px 60px; color:var(--text); font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif; background:
+    radial-gradient(circle at 15% 10%, rgba(255,93,86,.25), transparent 35%),
+    radial-gradient(circle at 85% 15%, rgba(1,150,199,.25), transparent 35%),
+    radial-gradient(circle at 50% 100%, rgba(12,181,119,.20), transparent 38%),
+    linear-gradient(180deg,#07111a,#0b1d2a 55%,#132b31); }
+  .wrap { max-width:1000px; margin:0 auto; }
+  header { text-align:center; margin-bottom:36px; }
+  h1 { margin:0; font-size:clamp(2rem,5vw,3.2rem); letter-spacing:-.04em; }
+  header p { margin:12px auto 0; color:var(--muted); line-height:1.8; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:22px; padding:26px; box-shadow:0 22px 60px rgba(0,0,0,.22); backdrop-filter:blur(14px); }
+  .card + .card { margin-top:20px; }
+  h2 { display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:1.35rem; }
+  h3 { margin:0 0 12px; color:var(--gold); }
+  .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  label { display:grid; gap:7px; color:var(--gold); font-size:.87rem; font-weight:800; }
+  input { width:100%; border:1px solid var(--border); border-radius:12px; background:rgba(0,0,0,.24); color:#fff; padding:12px 13px; font:inherit; outline:0; transition:.2s; }
+  input:focus { border-color:var(--red); box-shadow:0 0 0 4px rgba(255,93,86,.14); }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:18px; }
+  button { border:0; border-radius:12px; font:inherit; font-weight:900; cursor:pointer; padding:13px 22px; background:linear-gradient(135deg,#ff5964,#d92662); color:#fff; box-shadow:0 12px 28px rgba(255,89,100,.25); transition:.2s; }
+  button:hover { transform:translateY(-2px); }
+  .ghost { background:rgba(255,255,255,.10); border:1px solid var(--border); color:#fff; }
+  .blue { background:linear-gradient(135deg,#38bdf8,#2563eb); }
+  .status { display:none; border-radius:14px; padding:12px 14px; background:rgba(103,183,255,.12); border:1px solid rgba(103,183,255,.22); color:#d7ecff; margin-top:16px; }
+  .status.success { background:rgba(83,215,105,.14); border-color:rgba(83,215,105,.28); color:#dcffe1; }
+  .status.error { background:rgba(255,93,86,.14); border-color:rgba(255,93,86,.28); color:#ffd8dc; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .player { padding:14px; border-radius:16px; background:rgba(0,0,0,.20); border:1px solid var(--border); }
+  .player b { display:block; font-size:1.1rem; color:var(--gold); margin-bottom:8px; }
+  .player span { display:block; color:var(--muted); font-size:.88rem; line-height:1.65; }
+  .box-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; }
+  .giftbox { min-height:180px; border-radius:18px; border:1px solid rgba(255,209,102,.35); background:linear-gradient(145deg,#8b1e2d,#a33327 55%,#5b1120); color:#fff; padding:18px; display:grid; align-content:end; gap:10px; transition:.25s; }
+  .giftbox::before { content:"🎁"; font-size:3rem; }
+  .giftbox:hover { transform:translateY(-5px); border-color:var(--gold); box-shadow:0 18px 42px rgba(0,0,0,.33); }
+  .owner { font-weight:900; font-size:1.05rem; overflow-wrap:anywhere; }
+  .order { display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin:0; }
+  .order li { padding:9px 15px; border-radius:999px; background:rgba(0,0,0,.25); border:1px solid var(--border); font-weight:800; }
+  .order li.current { border-color:var(--red); background:rgba(255,93,86,.2); color:#fff; }
+  .order li.done { opacity:.45; text-decoration:line-through; }
+  .turn { display:grid; grid-template-columns:1fr; gap:18px; padding:24px; border-radius:18px; background:linear-gradient(135deg,rgba(255,93,86,.18),rgba(255,209,102,.10)); border:1px solid rgba(255,209,102,.3); text-align:center; }
+  .turn h3 { margin:0; color:var(--gold); font-size:.9rem; letter-spacing:.12em; }
+  .turn .name { font-size:clamp(2.2rem,7vw,3.6rem); font-weight:900; line-height:1.1; }
+  .history { list-style:none; display:grid; gap:12px; padding:0; }
+  .history li { padding:15px; border-radius:14px; background:rgba(0,0,0,.20); border:1px solid var(--border); color:var(--muted); line-height:1.6; }
+  .history b { color:#fff; }
+  .hidden { display:none; }
+  footer { margin-top:34px; text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-height:1.7; }
+  @media (max-width:720px){ .form-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎅 主持人畫面</h1>
+    <p>設定 Google Sheet 後端、同步玩家名單，並開始隨機抽獎。</p>
+  </header>
+
+  <div class="card">
+    <h2>Google Sheet 後端設定</h2>
+    <p id="cloudStatus" class="status" style="display:none"></p>
+    <div class="form-grid">
+      <label>Apps Script 網址<input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+      <label>活動代碼<input id="gameCodeInput" maxlength="30" placeholder="GUILD2026" required></label>
+    </div>
+    <div class="actions">
+      <button id="saveCloudConfig" type="button" class="blue">儲存並啟用</button>
+      <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
+      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁邀請連結</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>玩家名單</h2>
+    <div id="playerList" class="grid"></div>
+    <p id="playerCount" class="hidden"></p>
+  </div>
+
+  <div class="card">
+    <h2>主持人控制台</h2>
+    <div class="actions">
+      <button id="newOrder" type="button">🎲 建立隨機順序</button>
+      <button id="startDraw" type="button" class="blue hidden">開始本輪抽獎</button>
+      <button id="resetGame" type="button" class="ghost">重開本輪遊戲</button>
+    </div>
+    <p id="hostStatus" class="status" style="display:none"></p>
+  </div>
+
+  <div class="card">
+    <h2>本輪出場順序</h2>
+    <ol id="drawOrder" class="order"></ol>
+  </div>
+
+  <div class="card">
+    <h2>抽獎箱</h2>
+    <div id="drawStage"></div>
+  </div>
+
+  <div class="card">
+    <h2>抽獎紀錄</h2>
+    <ul id="historyList" class="history"></ul>
+  </div>
+
+  <footer>主持人專用頁面。<br>玩家請使用玩家登錄頁。</footer>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const STORAGE_CLOUD = 'guild-xmas-cloud-v1';
+const STORAGE_GAME = 'guild-xmas-host-game-v1';
+let cloudConfig = null;
+let players = [];
+let game = null;
+
+function loadCloudConfig() {
+  const params = new URLSearchParams(location.search);
+  const url = params.get('api') || params.get('script') || params.get('backend');
+  const code = params.get('code') || params.get('gameCode');
+  if (url && code) return {url, code};
+  const cfg = window.GUILD_XMAS_CONFIG || {};
+  const winUrl = cfg.appsScriptUrl || cfg.url || '';
+  const winCode = cfg.gameCode || cfg.code || '';
+  if (winUrl && winCode) return {url: winUrl, code: winCode};
+  try { const stored = JSON.parse(localStorage.getItem(STORAGE_CLOUD) || 'null'); if (stored && stored.url && stored.code) return stored; } catch (e) {}
+  return null;
+}
+function saveCloudConfig() { if (cloudConfig) localStorage.setItem(STORAGE_CLOUD, JSON.stringify(cloudConfig)); }
+function isRemoteEnabled() { return !!(cloudConfig && cloudConfig.url && cloudConfig.code); }
+function setStatus(text, kind='success') { const el = $('#cloudStatus'); el.textContent = text; el.className = 'status ' + kind; el.style.display = 'block'; }
+function setHostStatus(text, kind='success') { const el = $('#hostStatus'); el.textContent = text; el.className = 'status ' + kind; el.style.display = 'block'; }
+function appendQuery(url, params) { const joiner = url.includes('?') ? '&' : '?'; const query = new URLSearchParams(params).toString(); return query ? url + joiner + query : url; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function giftPool(players) { return players.flatMap(p => [ {ownerId:p.id, ownerName:p.name, type:'good', text:p.goodGift}, {ownerId:p.id, ownerName:p.name, type:'bad', text:p.badGift} ]); }
+function saveGame() { localStorage.setItem(STORAGE_GAME, JSON.stringify(game)); }
+function loadGame() { try { game = JSON.parse(localStorage.getItem(STORAGE_GAME) || 'null'); } catch (e) { game = null; } }
+
+async function remoteCall(action, body) {
+  const target = appendQuery(cloudConfig.url, {action, code: cloudConfig.code});
+  const init = body ? {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)} : {};
+  const res = await fetch(target, init);
+  const data = await res.json();
+  if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || 'Google Sheet 後端連線失敗');
+  return data;
+}
+async function fillPlayers(data) {
+  if (!Array.isArray(data.players)) throw new Error('後端資料格式錯誤');
+  players = data.players.map(x => ({ id: x.id || Math.random().toString(36).slice(2), name: String(x.name || '').trim(), goodGift: String(x.goodGift || '').trim(), badGift: String(x.badGift || '').trim() }));
+  renderPlayers();
+  setHostStatus(`已同步 ${players.length} 位玩家。`, 'success');
+}
+async function syncPlayers() {
+  if (!isRemoteEnabled()) { setStatus('尚未設定 Google Sheet 後端。', 'error'); return; }
+  try { const data = await remoteCall('players'); await fillPlayers(data); setStatus(`已同步 ${players.length} 位玩家。`, 'success'); } catch (err) { setStatus('同步失敗：' + err.message, 'error'); setHostStatus('同步失敗：' + err.message, 'error'); }
+}
+
+function renderPlayers() {
+  const list = $('#playerList');
+  list.innerHTML = '';
+  $('#playerCount').classList.remove('hidden');
+  $('#playerCount').textContent = `目前共 ${players.length} 位玩家`;
+  if (!players.length) { list.innerHTML = '<div class="player" style="grid-column:1/-1">還沒有玩家登錄。</div>'; return; }
+  players.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'player';
+    div.innerHTML = `<b></b><span></span><span></span>`;
+    div.querySelector('b').textContent = p.name;
+    const spans = div.querySelectorAll('span');
+    spans[0].textContent = '好禮物：' + p.goodGift;
+    spans[1].textContent = '壞禮物：' + p.badGift;
+    list.appendChild(div);
+  });
+}
+
+function renderOrder() {
+  const orderEl = $('#drawOrder');
+  orderEl.innerHTML = '';
+  if (!game || !game.order) return;
+  game.order.forEach((id, index) => {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    const li = document.createElement('li');
+    li.textContent = `${index + 1}. ${p.name}`;
+    if (index < game.turnIndex) li.classList.add('done');
+    if (index === game.turnIndex) li.classList.add('current');
+    orderEl.appendChild(li);
+  });
+  const canStart = game && !game.finished && !game.currentBoxes;
+  $('#startDraw').classList.toggle('hidden', !canStart);
+}
+
+function renderStage() {
+  const stage = $('#drawStage');
+  stage.innerHTML = '';
+  if (!game || !game.currentBoxes || game.finished) return;
+  const currentPlayerId = game.order[game.turnIndex];
+  const p = players.find(x => x.id === currentPlayerId);
+  if (!p) return;
+  const title = document.createElement('p');
+  title.className = 'note';
+  title.style.margin = '0 0 18px';
+  title.innerHTML = `<b style="color:#fff"></b>，請挑一個箱子（自己已經被排除）`;
+  title.querySelector('b').textContent = p.name;
+  const grid = document.createElement('div');
+  grid.className = 'box-grid';
+  game.currentBoxes.forEach((giftId, index) => {
+    const gift = game.availableGifts.find(x => x.id === giftId);
+    if (!gift || gift.ownerId === currentPlayerId) return;
+    const box = document.createElement('button');
+    box.className = 'giftbox';
+    box.type = 'button';
+    box.innerHTML = `<span class="owner"></span><span style="font-size:.85rem;color:#ffe1a8"></span>`;
+    box.querySelector('.owner').textContent = gift.ownerName;
+    box.querySelector('span:last-child').textContent = gift.type === 'good' ? 'GOOD' : 'BAD';
+    box.onclick = () => openBox(index);
+    grid.appendChild(box);
+  });
+  stage.replaceChildren(title, grid);
+}
+
+function renderHistory() {
+  const list = $('#historyList');
+  list.innerHTML = '';
+  if (!game || !game.history || !game.history.length) { list.innerHTML = '<li>還沒有抽獎紀錄。</li>'; return; }
+  game.history.forEach(item => {
+    const li = document.createElement('li');
+    li.innerHTML = `<b></b> 抽到 <b></b> 提供 <b></b>：`;
+    li.querySelectorAll('b')[0].textContent = item.playerName;
+    li.querySelectorAll('b')[1].textContent = item.ownerName;
+    li.querySelectorAll('b')[2].textContent = item.type === 'good' ? '好禮物' : '壞禮物';
+    li.append(document.createTextNode(item.text));
+    list.appendChild(li);
+  });
+}
+
+function startRound() {
+  const currentPlayerId = game.order[game.turnIndex];
+  let eligible = game.availableGifts.filter(x => x.ownerId !== currentPlayerId);
+  if (!eligible.length) { setHostStatus('沒有可抽的其他玩家禮物，請重開遊戲。', 'error'); return; }
+  const want = Math.min(eligible.length, Math.max(2, players.length - 1));
+  game.currentBoxes = shuffle(eligible).slice(0, want).map(x => x.id);
+  saveGame();
+  renderOrder(); renderStage();
+}
+function openBox(index) {
+  const giftId = game.currentBoxes[index];
+  const gift = game.availableGifts.find(x => x.id === giftId);
+  if (!gift) return;
+  const player = players.find(x => x.id === game.order[game.turnIndex]);
+  game.availableGifts = game.availableGifts.filter(x => x.id !== giftId);
+  game.history.push({playerName:player.name, ...gift});
+  game.currentBoxes = null;
+  game.turnIndex++;
+  game.finished = game.turnIndex >= game.order.length;
+  saveGame();
+  renderOrder(); renderStage(); renderHistory(); renderPlayers();
+  setHostStatus(game.finished ? '本輪遊戲結束。' : `第 ${game.turnIndex + 1} / ${game.order.length} 位準備抽獎。`, 'success');
+}
+
+$('#saveCloudConfig').addEventListener('click', async () => {
+  const url = $('#appsScriptUrl').value.trim();
+  const code = $('#gameCodeInput').value.trim();
+  if (!url || !code) { setStatus('請填入 Apps Script 網址與活動代碼。', 'error'); return; }
+  cloudConfig = {url, code}; saveCloudConfig();
+  setStatus('後端設定已儲存。', 'success'); await syncPlayers();
+});
+$('#syncPlayers').addEventListener('click', syncPlayers);
+$('#copyInviteLink').addEventListener('click', async () => {
+  if (!isRemoteEnabled()) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
+  const link = `${location.origin}/?api=${encodeURIComponent(cloudConfig.url)}&code=${encodeURIComponent(cloudConfig.code)}`;
+  await navigator.clipboard.writeText(link);
+  setStatus('玩家頁邀請連結已複製。', 'success');
+});
+$('#newOrder').addEventListener('click', () => {
+  if (players.length < 2) { setHostStatus('至少需要 2 位玩家。', 'error'); return; }
+  game = { order: shuffle(players.map(p=>p.id)), turnIndex:0, finished:false, availableGifts: giftPool(players).map(x=>({...x, id: Math.random().toString(36).slice(2)})), currentBoxes:null, history:[] };
+  saveGame(); renderOrder(); renderStage(); renderHistory();
+  setHostStatus(`已建立隨機順序，共 ${game.order.length} 位玩家。`, 'success');
+});
+$('#startDraw').addEventListener('click', () => { if (!game || game.finished) return; game.currentBoxes = null; startRound(); });
+$('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIndex=0; game.finished=false; game.currentBoxes=null; game.availableGifts=giftPool(players).map(x=>({...x, id:Math.random().toString(36).slice(2)})); saveGame(); renderOrder(); renderStage(); renderHistory(); setHostStatus('已重開本輪遊戲。', 'success'); });
+
+cloudConfig = loadCloudConfig();
+loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
+if (cloudConfig) { $('#appsScriptUrl').value = cloudConfig.url; $('#gameCodeInput').value = cloudConfig.code; }
+if (!isRemoteEnabled()) setStatus('尚未設定 Google Sheet 後端。', 'error');
+if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex + 1} / ${game.order.length} 位。`, 'success');
+</script>
+</body>
+</html>

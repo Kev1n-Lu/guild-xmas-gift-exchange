@@ -43,7 +43,7 @@
   .giftbox::before { content:"🎁"; font-size:3rem; }
   .giftbox:hover { transform:translateY(-5px); border-color:var(--gold); box-shadow:0 18px 42px rgba(0,0,0,.33); }
   .owner { font-weight:900; font-size:1.05rem; overflow-wrap:anywhere; }
-  .order { display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin:0; }`r`n  .summary { display:grid; gap:10px; padding:20px; border-radius:16px; background:rgba(0,0,0,.20); border:1px solid var(--border); }`r`n  .summary-row { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:.95rem; }`r`n  .summary-row b { color:#fff; font-size:1.15rem; }
+  .order { display:flex; flex-wrap:wrap; gap:10px; list-style:none; padding:0; margin:0; }`r`n  .summary { display:grid; gap:18px; padding:26px; border-radius:16px; background:rgba(0,0,0,.20); border:1px solid var(--border); }`r`n  .summary-row { display:flex; gap:18px; align-items:center; color:var(--muted); font-size:1rem; line-height:1.7; }`r`n  .summary-row b { color:#fff; font-size:1.15rem; }
   .order li { padding:9px 15px; border-radius:999px; background:rgba(0,0,0,.25); border:1px solid var(--border); font-weight:800; }
   .order li.current { border-color:var(--red); background:rgba(255,93,86,.2); color:#fff; }
   .order li.done { opacity:.45; text-decoration:line-through; }
@@ -60,7 +60,7 @@
   footer { margin-top:34px; text-align:center; color:rgba(255,255,255,.45); font-size:.8rem; line-height:1.7; }
   @media (max-width:720px){ .form-grid{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="maple-artale.css?v=20261204">
+<link rel="stylesheet" href="maple-artale.css?v=20261205">
 </head>
 <body>
 <div class="wrap">
@@ -201,7 +201,7 @@ function renderStage() {
   const title = document.createElement('p');
   title.className = 'note';
   title.style.margin = '0 0 18px';
-  title.innerHTML = `<b style="color:#fff"></b>，請挑一個箱子（自己已經被排除）`;
+  title.innerHTML = `<b style="color:#4B3A34"></b>請挑選一個聖誕禮物。(已排除自己的禮物箱)`;
   title.querySelector('b').textContent = p.name;
   const grid = document.createElement('div');
   grid.className = 'box-grid';
@@ -211,7 +211,7 @@ function renderStage() {
     const box = document.createElement('button');
     box.className = 'giftbox';
     box.type = 'button';
-    box.innerHTML = `<span class="owner">神秘箱 ${index + 1}</span><span style="font-size:.85rem;color:#ffe1a8">點我開箱</span>`;
+    box.innerHTML = `<span class="owner">禮物箱#${index + 1}</span><span style="font-size:.85rem;color:#6B4F45">點我開箱</span>`;
     box.onclick = () => openBox(index);
     grid.appendChild(box);
   });
@@ -299,6 +299,9 @@ if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex +
 </script>
 </body>
 </html>
+
+
+
 
 
 

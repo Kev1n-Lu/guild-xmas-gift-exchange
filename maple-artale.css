@@ -120,3 +120,13 @@ button.ghost {
 
 .status.success { background:#F2FAF4; border-color:#BCE0C8; color:#387F5F; }
 .status.error { background:#FFF3F3; border-color:#EFC7C7; color:#B75C5C; }
+
+.summary {
+  gap:18px;
+  padding:26px;
+}
+.summary-row {
+  gap:18px;
+  font-size:1rem;
+  line-height:1.75;
+}

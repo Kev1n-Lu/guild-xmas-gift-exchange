@@ -68,17 +68,7 @@
   </header>
 
   <div class="card">
-    <h2>玩家頁網址</h2>
-    <div id="inviteLink" class="link-box">尚未設定後端，請檢查 config.js。</div>
-    <div class="actions">
-      <button id="openInviteLink" type="button" class="blue">開啟玩家頁</button>
-      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁網址</button>
-      <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>玩家名單</h2>
+    <h2>玩家名單 <button id="syncPlayers" type="button" class="blue">同步玩家名單</button></h2>
     <div id="playerList" class="grid"></div>
     <p id="playerCount" class="hidden"></p>
   </div>
@@ -263,29 +253,7 @@ function openBox(index) {
 }
 
 $('#syncPlayers').addEventListener('click', syncPlayers);
-function getInviteUrl() {
-  if (!isRemoteEnabled()) return '';
-  // host.html 轉成同專案的 index.html，保留 GitHub Pages 子路徑
-  const base = location.href.replace(/\/host\.html.*$/, '/');
-  return base;
-}
-function updateInviteLink() {
-  const url = getInviteUrl();
-  $('#inviteLink').textContent = url || '尚未設定後端，請檢查 config.js。';
-  $('#openInviteLink').disabled = !url;
-  $('#copyInviteLink').disabled = !url;
-}
-$('#copyInviteLink').addEventListener('click', async () => {
-  const url = getInviteUrl();
-  if (!url) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
-  await navigator.clipboard.writeText(url);
-  setStatus('玩家頁網址已複製。', 'success');
-});
-$('#openInviteLink').addEventListener('click', () => {
-  const url = getInviteUrl();
-  if (!url) { setStatus('請先設定 Google Sheet 後端。', 'error'); return; }
-  window.open(url, '_blank', 'noopener');
-});
+
 $('#newOrder').addEventListener('click', () => {
   if (players.length < 2) { setHostStatus('至少需要 2 位玩家。', 'error'); return; }
   game = { order: shuffle(players.map(p=>p.id)), turnIndex:0, finished:false, availableGifts: giftPool(players).map(x=>({...x, id: Math.random().toString(36).slice(2)})), currentBoxes:null, history:[] };
@@ -299,7 +267,6 @@ cloudConfig = loadCloudConfig();
 loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
 
 if (!isRemoteEnabled()) setStatus('尚未設定 Google Sheet 後端。', 'error');
-updateInviteLink();
 if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex + 1} / ${game.order.length} 位。`, 'success');
 </script>
 </body>

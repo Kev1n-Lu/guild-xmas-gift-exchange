@@ -68,25 +68,12 @@
   </header>
 
   <div class="card">
-    <h2>Google Sheet 後端設定</h2>
-    <p id="cloudStatus" class="status" style="display:none"></p>
-    <div class="form-grid">
-      <label>Apps Script 網址<input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></label>
-      <label>活動代碼<input id="gameCodeInput" maxlength="30" placeholder="GUILD2026" required></label>
-    </div>
-    <div class="actions">
-      <button id="saveCloudConfig" type="button" class="blue">儲存並啟用</button>
-      <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
-      <button id="copyInviteLink" type="button" class="ghost">複製玩家頁邀請連結</button>
-    </div>
-  </div>
-
-  <div class="card">
     <h2>玩家頁邀請連結</h2>
-    <div id="inviteLink" class="link-box">尚未設定後端，先按上方「儲存並啟用」。</div>
+    <div id="inviteLink" class="link-box">尚未設定後端，請檢查 config.js。</div>
     <div class="actions">
       <button id="openInviteLink" type="button" class="blue">開啟玩家頁</button>
       <button id="copyInviteLink" type="button" class="ghost">複製玩家頁連結</button>
+      <button id="syncPlayers" type="button" class="ghost">同步玩家名單</button>
     </div>
   </div>
 
@@ -143,9 +130,9 @@ function loadCloudConfig() {
   try { const stored = JSON.parse(localStorage.getItem(STORAGE_CLOUD) || 'null'); if (stored && stored.url && stored.code) return stored; } catch (e) {}
   return null;
 }
-function saveCloudConfig() { if (cloudConfig) localStorage.setItem(STORAGE_CLOUD, JSON.stringify(cloudConfig)); }
+
 function isRemoteEnabled() { return !!(cloudConfig && cloudConfig.url && cloudConfig.code); }
-function setStatus(text, kind='success') { const el = $('#cloudStatus'); el.textContent = text; el.className = 'status ' + kind; el.style.display = 'block'; }
+function setStatus(text, kind='success') { setHostStatus(text, kind); }
 function setHostStatus(text, kind='success') { const el = $('#hostStatus'); el.textContent = text; el.className = 'status ' + kind; el.style.display = 'block'; }
 function appendQuery(url, params) { const joiner = url.includes('?') ? '&' : '?'; const query = new URLSearchParams(params).toString(); return query ? url + joiner + query : url; }
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -275,14 +262,6 @@ function openBox(index) {
   setHostStatus(game.finished ? '本輪遊戲結束。' : `第 ${game.turnIndex + 1} / ${game.order.length} 位準備抽獎。`, 'success');
 }
 
-$('#saveCloudConfig').addEventListener('click', async () => {
-  const url = $('#appsScriptUrl').value.trim();
-  const code = $('#gameCodeInput').value.trim();
-  if (!url || !code) { setStatus('請填入 Apps Script 網址與活動代碼。', 'error'); return; }
-  cloudConfig = {url, code}; saveCloudConfig();
-  updateInviteLink();
-  setStatus('後端設定已儲存。', 'success'); await syncPlayers();
-});
 $('#syncPlayers').addEventListener('click', syncPlayers);
 function getInviteUrl() {
   if (!isRemoteEnabled()) return '';
@@ -292,7 +271,7 @@ function getInviteUrl() {
 }
 function updateInviteLink() {
   const url = getInviteUrl();
-  $('#inviteLink').textContent = url || '尚未設定後端，先按上方「儲存並啟用」。';
+  $('#inviteLink').textContent = url || '尚未設定後端，請檢查 config.js。';
   $('#openInviteLink').disabled = !url;
   $('#copyInviteLink').disabled = !url;
 }
@@ -318,7 +297,7 @@ $('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIn
 
 cloudConfig = loadCloudConfig();
 loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
-if (cloudConfig) { $('#appsScriptUrl').value = cloudConfig.url; $('#gameCodeInput').value = cloudConfig.code; }
+
 if (!isRemoteEnabled()) setStatus('尚未設定 Google Sheet 後端。', 'error');
 updateInviteLink();
 if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex + 1} / ${game.order.length} 位。`, 'success');

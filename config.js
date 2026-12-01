@@ -1,5 +1,5 @@
 window.GUILD_XMAS_CONFIG = {
-  // 留空時使用「Google Sheet 後端設定」或 ?api=...&code=... 邀請連結
-  appsScriptUrl: '',
-  gameCode: 'GUILD2026'
+  // 後端設定：不會顯示在主持人頁面
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbx0QD_V3yByQzwhUuA8CliyuNOX-hw2DC7DeKLFHVjEBinjqhoydHQI4yPD7womMVhdmw/exec',
+  gameCode: 'linepay2026'
 };

@@ -59,13 +59,17 @@
     <h1>LinePay 聖誕交換禮物 報名登錄</h1>
   </header>
 
-  <nav class="tabs" aria-label="玩家功能">
-    <button class="tab-btn active" data-tab="register" type="button">📝 玩家登錄</button>
-    <button class="tab-btn" data-tab="rules" type="button">📋 遊戲規則</button>
-  </nav>
-
   <main>
     <section data-view="register" class="active">
+      <div class="card">
+        <h2>遊戲規則</h2>
+        <ol class="steps">
+          <li><span class="step">1</span><span>填寫玩家名字、好禮物、壞禮物。</span></li>
+          <li><span class="step">2</span><span>由主持人建立隨機抽獎順序</span></li>
+          <li><span class="step">3</span><span>並開始抽獎 !!!!</span></li>
+        </ol>
+      </div>
+
       <div class="card">
         <h2>玩家登錄</h2>
         <p id="cloudStatus" class="status" style="display:none"></p>
@@ -93,18 +97,6 @@
       </div>
     </section>
 
-    <section data-view="rules">
-      <div class="card">
-        <h2>遊戲規則</h2>
-        <ol class="steps">
-          <li><span class="step">1</span><span>填寫玩家名字、好禮物、壞禮物。</span></li>
-          <li><span class="step">2</span><span>主持人會建立隨機出場順序。</span></li>
-          <li><span class="step">3</span><span>輪到的人按下「開始抽獎」。</span></li>
-          <li><span class="step">4</span><span>畫面出現箱子，不會包含自己的禮物。</span></li>
-          <li><span class="step">5</span><span>挑一個箱子後，會顯示禮物內容、提供者與好／壞禮物。</span></li>
-        </ol>
-      </div>
-    </section>
   </main>
 
   <footer>只提供給公會朋友使用。</footer>

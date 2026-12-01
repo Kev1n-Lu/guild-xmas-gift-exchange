@@ -28,16 +28,17 @@ body {
 
 header { text-align:center; }
 header::before {
-  content:"";
+  content:none;
+}
+
+.artale-hero {
   display:block;
-  width:min(360px,88vw);
-  aspect-ratio: 620/170;
+  width:min(440px, 86vw);
   margin:0 auto 18px;
-  background-image:url("maple-artale-bosses.svg");
-  background-size:contain;
-  background-repeat:no-repeat;
-  background-position:center;
-  filter: drop-shadow(0 0 16px rgba(155,111,243,.35));
+  border:2px solid #2b3752;
+  border-radius:18px;
+  box-shadow:0 18px 42px rgba(5,8,18,.45);
+  image-rendering:auto;
 }
 h1, h2, h3 { color: var(--maple-cream); text-shadow:0 2px 0 rgba(0,0,0,.35); }
 header p { color: var(--maple-muted); }

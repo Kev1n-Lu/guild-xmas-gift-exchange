@@ -282,7 +282,7 @@ $('#newOrder').addEventListener('click', () => {
   setHostStatus(`已建立隨機順序，共 ${game.order.length} 位玩家。`, 'success');
 });
 $('#startDraw').addEventListener('click', () => { if (!game || game.finished) return; game.currentBoxes = null; startRound(); });
-$('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIndex=0; game.finished=false; game.currentBoxes=null; game.availableGifts=giftPool(players).map(x=>({...x, id:Math.random().toString(36).slice(2)})); saveGame(); renderOrder(); renderStage(); renderHistory(); setHostStatus('已重開本輪遊戲。', 'success'); });
+$('#resetGame').addEventListener('click', () => { if (!game) return; game.turnIndex=0; game.finished=false; game.currentBoxes=null; game.availableGifts=giftPool(players).map(x=>({...x, id:Math.random().toString(36).slice(2)})); game.history=[]; saveGame(); renderOrder(); renderStage(); renderHistory(); setHostStatus('已重開本輪遊戲。', 'success'); });
 
 cloudConfig = loadCloudConfig();
 loadGame(); renderPlayers(); renderOrder(); renderStage(); renderHistory();
@@ -292,6 +292,7 @@ if (game && !game.finished) setHostStatus(`目前進行到第 ${game.turnIndex +
 </script>
 </body>
 </html>
+
 
 
 
